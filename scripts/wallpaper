@@ -1,0 +1,18 @@
+#!/bin/sh
+
+if [ "$1" == "--startup" ]; then
+    if [ -f "/home/nav/.cache/current_wallpaper" ]; then
+        yinctl --img $(cat /home/nav/.cache/current_wallpaper)
+    else
+        yinctl --img $(cat /home/nav/.config/wallpaper/default_wallpaper)
+    fi
+else
+    file_path=$(fd --max-depth 5 -t f --regex '^wallhaven.*\.(png|jpe?g)$' /home/nav/Pictures /home/nav/Downloads| xargs -d '\n' ls -t | fzf --height 15 --preview 'file --mime-type {} | grep -q image && chafa -s 50x50 {}')
+    if [[ -n $file_path && -f $file_path ]]; then
+        yinctl --img $file_path >/dev/null 2>&1 && echo $file_path > /home/nav/.cache/current_wallpaper
+        wallpaper
+    else
+        exit 1
+    fi
+fi
+
